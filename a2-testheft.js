@@ -1,0 +1,31 @@
+/* Testheft uses its own track namespace, separate from KB and AB. */
+(()=>{'use strict';
+const tests=[
+ {id:1,title:'Und was machst du?',page:6,track:'1',start:8,end:300,answers:['richtig','richtig','falsch','falsch','richtig'],choices:['richtig','falsch'],names:['Aussage 1','Aussage 2','Aussage 3','Aussage 4','Aussage 5'],note:'Nghe các lời nhắn hai lần. Chọn richtig (đúng) hoặc falsch (sai) theo các câu 1–5 trong đề. Câu 0 là ví dụ.'},
+ {id:2,title:'Nach der Schulzeit',page:9,track:'2',start:300,end:660,answers:['h','d','b','g','f'],choices:['a','b','c','d','e','f','g','h','i'],names:['Beatrice','Meret','Pietro','Marco','Emily'],note:'Nghe hội thoại hai lần. Ghép mỗi người với nơi làm việc a–i trong đề. Joshua (câu 0) là ví dụ, đáp án a.'},
+ {id:3,title:'Immer online?',page:13,track:'3',start:660,end:840,answers:['a','e','h','i','f'],choices:['a','b','c','d','e','f','g','h','i'],names:['Dana','Marek','Opa Eric','Philipp','Saskia'],note:'Nghe hội thoại một lần. Ghép mỗi người với hình thiết bị hoặc phương tiện a–i trong đề. Mỗi chữ dùng một lần; Lucy (câu 0) là ví dụ.'}
+];
+const root=document.getElementById('a2-content'),video='TTYM_wt218E';
+const clock=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const key=t=>'deutsch-a2:testheft:'+t.id;
+function read(t){try{return JSON.parse(localStorage.getItem(key(t)))||[]}catch{return []}}
+function render(){
+ const parts=location.hash.slice(1).split('/');
+ if(parts[0]==='exam'){
+  const section=root.querySelector('.section');if(section){const box=document.createElement('section');box.className='card';box.style.marginBottom='20px';box.innerHTML='<h3>🎧 Netzwerk neu A2 · Testheft</h3><p>3 bài nghe từ sách Testheft bạn gửi · Kapitel 1–3 · đề gốc, audio riêng và kiểm tra đáp án.</p><a class="a2-link" href="#testheft">Mở Testheft · Làm bài nghe →</a>';section.insertBefore(box,section.querySelector('.grid'));}
+ }
+ if(parts[0]==='topic'&&parts[2]==='workbook'){
+  const t=tests.find(t=>t.id===Number(parts[1]));if(t){const a=document.createElement('a');a.className='a2-link card';a.href='#testheft/'+t.id;a.textContent=`🎧 Testheft · Kapitel ${t.id} · Làm bài nghe trang ${t.page} →`;root.querySelector('.study-stack')?.prepend(a);}
+ }
+ if(parts[0]!=='testheft')return;
+ const t=tests.find(t=>t.id===Number(parts[1]));
+ if(!t){root.innerHTML=`<section class="section"><a class="a2-link" href="#exam">← Prüfung · Luyện thi</a><h2>🎧 Testheft · Hörtests</h2><p>Netzwerk neu A2 · Testheft · Bài nghe theo đề gốc. Chọn bài, xem đề rồi trả lời và kiểm tra đáp án.</p><div class="grid">${tests.map(t=>`<article class="card"><h3>🎧 Kapitel ${t.id} · ${t.title}</h3><p>Trang ${t.page} · Aufgabe 1 · Testheft Audio ${t.track} · 5 câu</p><a class="a2-link" href="#testheft/${t.id}">Làm bài nghe →</a></article>`).join('')}</div><p class="hint">Hiện đã đưa vào 3 bài nghe Kapitel 1–3. Các bài còn lại của Testheft chưa được đưa vào đây. Testheft có hệ track riêng, không dùng mã Kursbuch hoặc Übungsbuch để thay thế.</p></section>`;return;}
+ const saved=read(t);
+ root.innerHTML=`<section class="section"><a class="a2-link" href="#testheft">← Testheft · Danh sách bài nghe</a><h2>🎧 Kapitel ${t.id} · ${t.title}</h2><p>Netzwerk neu A2 · Testheft · trang ${t.page} · Aufgabe 1</p><section class="card"><h3>🎧 Hören · Testheft Audio ${t.track}</h3><p>${t.note}</p><div class="inline-video-player"><iframe title="Testheft Audio ${t.track}" src="https://www.youtube-nocookie.com/embed/${video}?start=${t.start}&end=${t.end}&rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="hint">Đoạn ${clock(t.start)}–${clock(t.end)} · mốc từ mô tả video. Bấm phát để nghe; mở lại bài để nghe từ đầu.</p><a class="a2-link" href="https://www.youtube.com/watch?v=${video}&t=${t.start}s" target="_blank" rel="noopener">Mở đúng mốc trên YouTube ↗</a></section><section class="card" style="margin-top:18px"><h3>📖 Đề gốc · Trang ${t.page}</h3><p class="hint">Làm Aufgabe 1 ở đầu trang. Những bài khác trên ảnh chưa nằm trong phần chấm bên dưới. Bấm ảnh để phóng lớn.</p><a href="./assets/a2-testheft/page-${t.page}.webp" target="_blank" rel="noopener"><img src="./assets/a2-testheft/page-${t.page}.webp" alt="Netzwerk neu A2 Testheft trang ${t.page}: đề nghe Aufgabe 1" style="display:block;width:100%;max-width:900px;height:auto;margin:auto" loading="lazy"></a></section><form id="testheft-form" class="card" style="margin-top:18px"><h3>✍️ Antworten · Trả lời</h3>${t.names.map((name,i)=>`<fieldset style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px"><legend>${i+1}. ${name}</legend><div style="display:flex;gap:16px;flex-wrap:wrap">${t.choices.map(c=>`<label><input type="radio" name="q${i}" value="${c}" ${saved[i]===c?'checked':''}> ${c}</label>`).join('')}</div><p data-feedback="${i}" aria-live="polite"></p></fieldset>`).join('')}<div class="a2-controls"><button class="play" type="submit">Kiểm tra đáp án</button><button class="play" type="reset">Làm lại</button></div><p id="testheft-result" role="status"></p><p class="hint">Đáp án đối chiếu phần Lösungen trang 50 trong Testheft. Lựa chọn được lưu trên trình duyệt nếu thiết bị cho phép.</p></form></section>`;
+ const form=document.getElementById('testheft-form');
+ form.onchange=()=>{const a=t.answers.map((_,i)=>form.elements['q'+i].value);try{localStorage.setItem(key(t),JSON.stringify(a))}catch{}};
+ form.onsubmit=e=>{e.preventDefault();let score=0,done=0;t.answers.forEach((answer,i)=>{const value=form.elements['q'+i].value;if(value)done++;if(value===answer)score++;form.querySelector(`[data-feedback="${i}"]`).textContent=value===answer?'✓ Đúng':`${value?'Chưa đúng':'Chưa trả lời'} · Đáp án: ${answer}`});document.getElementById('testheft-result').textContent=`Kết quả: ${score}/5 · Đã trả lời ${done}/5 câu.`};
+ form.onreset=()=>{try{localStorage.removeItem(key(t))}catch{}form.querySelectorAll('[data-feedback]').forEach(p=>p.textContent='');document.getElementById('testheft-result').textContent='';setTimeout(()=>form.querySelectorAll('input').forEach(i=>i.checked=false),0)};
+}
+window.addEventListener('hashchange',render);render();
+})();
